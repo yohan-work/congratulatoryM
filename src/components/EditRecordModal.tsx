@@ -91,9 +91,9 @@ function SelectGroup({
   return (
     <fieldset className="choiceGroup compact">
       <legend>{label}</legend>
-      <div className="choiceRow">
+      <div className="modalChoiceRow">
         {values.map((item) => (
-          <button key={item} className={value === item ? 'choiceButton active' : 'choiceButton'} type="button" onClick={() => onChange(item)}>
+          <button key={item} className={value === item ? 'choiceButton modalChoice active' : 'choiceButton modalChoice'} type="button" onClick={() => onChange(item)}>
             {item}
           </button>
         ))}

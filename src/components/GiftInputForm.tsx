@@ -25,7 +25,7 @@ export function GiftInputForm({
   onDuplicateName,
 }: GiftInputFormProps) {
   const [name, setName] = useState('');
-  const [side, setSide] = useState<Side>(settings.lastSide);
+  const [side, setSide] = useState<Side>('신부 측');
   const [relation, setRelation] = useState<Relation>(settings.lastRelation);
   const [amount, setAmount] = useState(0);
   const [amountText, setAmountText] = useState('');
@@ -80,7 +80,7 @@ export function GiftInputForm({
     setAmountText('');
     setMemo('');
     if (!settings.keepPreviousSelections) {
-      setSide('신랑 측');
+      setSide('신부 측');
       setRelation('친구');
       setPaymentMethod('현금');
     }
