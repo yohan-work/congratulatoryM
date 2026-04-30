@@ -76,15 +76,21 @@ export default function App() {
   }, []);
 
   const handleSave = (draft: Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>) => {
-    addRecord(draft);
+    const result = addRecord(draft);
+    if (!result.ok) return result;
     const nextCount = summary.totalCount + 1;
     if (nextCount > 0 && nextCount % 20 === 0) {
       window.setTimeout(() => setToast('20건이 추가되었습니다. 중간 CSV 백업을 다운로드해주세요.'), 100);
     }
+    return { ok: true as const };
   };
 
   const handleCsvDownloaded = () => {
-    updateSettings((current) => ({ ...current, checklist: { ...current.checklist, csvDownloaded: true } }));
+    updateSettings((current) => ({
+      ...current,
+      csvDownloadBaselineCount: summary.totalCount,
+      checklist: { ...current.checklist, csvDownloaded: true },
+    }));
     setToast('CSV 다운로드가 완료되었습니다.');
   };
 
@@ -120,8 +126,8 @@ export default function App() {
           onEdit={setEditingRecord}
           onDelete={setDeleteTarget}
           onRestore={(record) => {
-            restoreRecord(record.id);
-            setToast(`${record.envelopeNo}번 기록을 복구했습니다.`);
+            const result = restoreRecord(record.id);
+            setToast(result.ok ? `${record.envelopeNo}번 기록을 복구했습니다.` : result.message);
           }}
           searchFocusToken={searchFocusToken}
         />

@@ -30,6 +30,11 @@ button {
   cursor: pointer;
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
 .appShell {
   width: min(1120px, 100%);
   margin: 0 auto;
@@ -161,6 +166,16 @@ input, textarea, select {
   outline: none;
 }
 
+.envelopeEditButton {
+  min-height: 52px;
+  border: 1px solid var(--color-gray-200);
+  border-radius: 16px;
+  background: var(--color-white);
+  color: var(--color-primary);
+  font-size: 26px;
+  font-weight: 900;
+}
+
 textarea {
   min-height: 92px;
   padding: 14px 15px;
@@ -186,6 +201,13 @@ input:focus, textarea:focus, select:focus {
 .choiceRow, .amountGrid, .filterGrid, .downloadGrid {
   display: grid;
   gap: 8px;
+}
+
+.sourceToggle {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin: 14px 0;
 }
 
 .choiceRow {
@@ -268,6 +290,15 @@ input:focus, textarea:focus, select:focus {
   border-radius: 16px;
   background: var(--color-black);
   color: var(--color-white);
+  font-weight: 800;
+}
+
+.previewText, .backupNotice {
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--color-gray-100);
+  color: var(--color-gray-700);
   font-weight: 800;
 }
 

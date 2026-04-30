@@ -34,7 +34,9 @@ export const defaultSettings: Settings = {
   lastSide: '신랑 측',
   lastRelation: '친구',
   lastPaymentMethod: '현금',
-  actualCashAmount: 0,
+  manualCashAmount: 0,
+  cashCheckSource: 'manual',
+  csvDownloadBaselineCount: 0,
   cashCounts: defaultCashCounts,
   checklist: defaultChecklist,
 };
@@ -77,10 +79,13 @@ export function saveAuditLogsToStorage(logs: AuditLog[]): void {
 }
 
 export function loadSettingsFromStorage(): Settings {
-  const settings = safeParse<Partial<Settings>>(localStorage.getItem(STORAGE_KEYS.settings));
+  const settings = safeParse<Partial<Settings> & { actualCashAmount?: number }>(localStorage.getItem(STORAGE_KEYS.settings));
   return {
     ...defaultSettings,
     ...settings,
+    manualCashAmount: settings?.manualCashAmount ?? settings?.actualCashAmount ?? defaultSettings.manualCashAmount,
+    cashCheckSource: settings?.cashCheckSource ?? defaultSettings.cashCheckSource,
+    csvDownloadBaselineCount: settings?.csvDownloadBaselineCount ?? defaultSettings.csvDownloadBaselineCount,
     cashCounts: { ...defaultSettings.cashCounts, ...(settings?.cashCounts ?? {}) },
     checklist: { ...defaultSettings.checklist, ...(settings?.checklist ?? {}) },
   };

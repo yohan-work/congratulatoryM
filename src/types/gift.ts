@@ -34,7 +34,9 @@ export type Settings = {
   lastRelation: Relation;
   lastPaymentMethod: PaymentMethod;
   lastSavedAt?: string;
-  actualCashAmount: number;
+  manualCashAmount: number;
+  cashCheckSource: 'manual' | 'cash-counter';
+  csvDownloadBaselineCount: number;
   cashCounts: CashCounts;
   checklist: ClosingChecklist;
 };

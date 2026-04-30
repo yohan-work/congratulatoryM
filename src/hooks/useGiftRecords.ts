@@ -7,6 +7,7 @@ import {
   saveAuditLogsToStorage,
   saveRecordsToStorage,
 } from '../utils/storage';
+import { isEnvelopeNoUsed } from '../utils/envelope';
 
 function createId(): string {
   return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -35,11 +36,20 @@ export function useGiftRecords() {
     saveAuditLogsToStorage(nextLogs);
   };
 
-  const addRecord = (draft: Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>): GiftRecord => {
+  const addRecord = (
+    draft: Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>,
+  ): { ok: true; record: GiftRecord } | { ok: false; message: string } => {
+    const latestRecords = loadRecordsFromStorage().records;
+    const latestLogs = loadAuditLogsFromStorage();
+    if (isEnvelopeNoUsed(latestRecords, draft.envelopeNo)) {
+      setRecords(latestRecords);
+      setAuditLogs(latestLogs);
+      return { ok: false, message: '이미 저장된 봉투번호입니다. 최근 입력 또는 목록을 확인해주세요.' };
+    }
     const now = new Date().toISOString();
     const record: GiftRecord = { ...draft, id: createId(), createdAt: now, updatedAt: now, deletedAt: null };
-    persist([...records, record], [...auditLogs, logEntry(record.id, 'CREATE', undefined, record)]);
-    return record;
+    persist([...latestRecords, record], [...latestLogs, logEntry(record.id, 'CREATE', undefined, record)]);
+    return { ok: true, record };
   };
 
   const updateRecord = (recordId: string, patch: Partial<Omit<GiftRecord, 'id' | 'createdAt'>>): void => {
@@ -58,12 +68,20 @@ export function useGiftRecords() {
     persist(nextRecords, [...auditLogs, logEntry(recordId, 'DELETE', before, after)]);
   };
 
-  const restoreRecord = (recordId: string): void => {
+  const restoreRecord = (recordId: string): { ok: true } | { ok: false; message: string } => {
     const before = records.find((record) => record.id === recordId);
-    if (!before) return;
+    if (!before) return { ok: false, message: '복구할 기록을 찾을 수 없습니다.' };
+    if (isEnvelopeNoUsed(records, before.envelopeNo, before.id)) {
+      const used = records.find((record) => !record.deletedAt && record.envelopeNo === before.envelopeNo);
+      return {
+        ok: false,
+        message: `${before.envelopeNo}번은 이미 ${used?.name || '다른 기록'}에 사용 중입니다. 복구할 수 없습니다.`,
+      };
+    }
     const after: GiftRecord = { ...before, deletedAt: null, updatedAt: new Date().toISOString() };
     const nextRecords = records.map((record) => (record.id === recordId ? after : record));
     persist(nextRecords, [...auditLogs, logEntry(recordId, 'RESTORE', before, after)]);
+    return { ok: true };
   };
 
   const replaceAll = (nextRecords: GiftRecord[], nextLogs: AuditLog[]) => {
