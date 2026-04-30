@@ -31,7 +31,7 @@ const defaultChecklist: ClosingChecklist = {
 export const defaultSettings: Settings = {
   currentEnvelopeNo: 1,
   keepPreviousSelections: true,
-  lastSide: '신랑 측',
+  lastSide: '신부 측',
   lastRelation: '친구',
   lastPaymentMethod: '현금',
   manualCashAmount: 0,

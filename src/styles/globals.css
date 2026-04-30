@@ -38,19 +38,19 @@ button:disabled {
 .appShell {
   width: min(1120px, 100%);
   margin: 0 auto;
-  padding: 18px 16px 120px;
+  padding: 14px 14px 96px;
 }
 
 .appHeader {
   display: flex;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
 }
 
 .appHeader h1 {
   margin: 4px 0 0;
-  font-size: clamp(24px, 4vw, 34px);
+  font-size: clamp(22px, 3.5vw, 30px);
   letter-spacing: 0;
 }
 
@@ -65,17 +65,17 @@ button:disabled {
   z-index: 20;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-  padding: 8px;
-  margin: 0 -4px 14px;
+  gap: 4px;
+  padding: 6px;
+  margin: 0 -4px 12px;
   background: rgba(249, 250, 251, 0.94);
   backdrop-filter: blur(12px);
 }
 
 .tab {
-  min-height: 48px;
+  min-height: 40px;
   border: 0;
-  border-radius: 14px;
+  border-radius: 12px;
   background: transparent;
   color: var(--color-gray-700);
   font-weight: 700;
@@ -93,12 +93,12 @@ button:disabled {
   z-index: 15;
   display: grid;
   grid-template-columns: 1fr 0.7fr 1fr;
-  gap: 10px;
-  padding: 14px;
-  margin-bottom: 16px;
+  gap: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
   background: var(--color-white);
   border: 1px solid var(--color-gray-200);
-  border-radius: 22px;
+  border-radius: 18px;
   box-shadow: var(--shadow-soft);
 }
 
@@ -109,13 +109,13 @@ button:disabled {
 }
 
 .summaryHeader strong {
-  font-size: clamp(18px, 4vw, 28px);
+  font-size: clamp(17px, 3.4vw, 24px);
   letter-spacing: 0;
 }
 
 .summaryHeader .envelopeBadge strong {
   color: var(--color-primary);
-  font-size: clamp(30px, 8vw, 48px);
+  font-size: clamp(26px, 6vw, 40px);
 }
 
 .lastSaved {
@@ -126,59 +126,59 @@ button:disabled {
 .pageStack, .stack {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .inputPanel, .sectionBlock, .recordCard, .metricCard, .dialog, .modal {
   background: var(--color-white);
   border: 1px solid var(--color-gray-200);
-  border-radius: 22px;
+  border-radius: 18px;
   box-shadow: var(--shadow-soft);
 }
 
 .inputPanel, .sectionBlock, .dialog, .modal {
-  padding: 18px;
+  padding: 14px;
 }
 
 .envelopeControl {
   display: grid;
   grid-template-columns: 1fr 1.2fr 1fr;
-  gap: 10px;
+  gap: 8px;
   align-items: end;
-  margin-bottom: 18px;
+  margin-bottom: 14px;
 }
 
 .field, .searchField, .envelopeControl label {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   font-weight: 800;
 }
 
 input, textarea, select {
   width: 100%;
-  min-height: 52px;
+  min-height: 44px;
   border: 1px solid var(--color-gray-200);
-  border-radius: 16px;
-  padding: 0 15px;
+  border-radius: 12px;
+  padding: 0 12px;
   background: var(--color-white);
   color: var(--color-black);
   outline: none;
 }
 
 .envelopeEditButton {
-  min-height: 52px;
+  min-height: 44px;
   border: 1px solid var(--color-gray-200);
-  border-radius: 16px;
+  border-radius: 12px;
   background: var(--color-white);
   color: var(--color-primary);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 900;
 }
 
 textarea {
-  min-height: 92px;
-  padding: 14px 15px;
+  min-height: 76px;
+  padding: 12px;
   resize: vertical;
 }
 
@@ -190,24 +190,24 @@ input:focus, textarea:focus, select:focus {
 .choiceGroup {
   border: 0;
   padding: 0;
-  margin: 18px 0;
+  margin: 14px 0;
 }
 
 .choiceGroup legend {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-weight: 900;
 }
 
 .choiceRow, .amountGrid, .filterGrid, .downloadGrid {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 
 .sourceToggle {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-  margin: 14px 0;
+  gap: 6px;
+  margin: 10px 0;
 }
 
 .choiceRow {
@@ -223,13 +223,14 @@ input:focus, textarea:focus, select:focus {
 }
 
 .choiceButton, .button {
-  min-height: 48px;
+  min-height: 40px;
   border: 1px solid var(--color-gray-200);
-  border-radius: 16px;
-  padding: 0 14px;
+  border-radius: 12px;
+  padding: 0 10px;
   background: var(--color-white);
   color: var(--color-black);
   font-weight: 800;
+  line-height: 1.2;
 }
 
 .choiceButton.active {
@@ -254,29 +255,29 @@ input:focus, textarea:focus, select:focus {
 }
 
 .button.large {
-  min-height: 58px;
-  font-size: 18px;
+  min-height: 48px;
+  font-size: 16px;
 }
 
 .stickyActions {
   position: sticky;
-  bottom: 12px;
+  bottom: 10px;
   display: grid;
   grid-template-columns: 0.8fr 1.2fr;
-  gap: 10px;
-  padding-top: 12px;
+  gap: 8px;
+  padding-top: 10px;
   background: linear-gradient(rgba(255,255,255,0), var(--color-white) 30%);
 }
 
 .amountInput {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 
 .checkLine, .checkItem {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 48px;
+  gap: 8px;
+  min-height: 40px;
   font-weight: 700;
 }
 
@@ -286,17 +287,17 @@ input:focus, textarea:focus, select:focus {
 }
 
 .errorBox, .warningBox, .closingStatus {
-  padding: 14px;
-  border-radius: 16px;
+  padding: 12px;
+  border-radius: 12px;
   background: var(--color-black);
   color: var(--color-white);
   font-weight: 800;
 }
 
 .previewText, .backupNotice {
-  margin: 12px 0 0;
-  padding: 12px;
-  border-radius: 14px;
+  margin: 10px 0 0;
+  padding: 10px;
+  border-radius: 12px;
   background: var(--color-gray-100);
   color: var(--color-gray-700);
   font-weight: 800;
@@ -320,13 +321,13 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .sectionTitle h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .sectionTitle span {
@@ -343,10 +344,10 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  min-height: 76px;
-  padding: 14px;
-  border-radius: 18px;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px;
+  border-radius: 14px;
   background: var(--color-gray-50);
 }
 
@@ -358,7 +359,7 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: 4px;
 }
 
 .textButton {
@@ -366,13 +367,13 @@ input:focus, textarea:focus, select:focus {
   background: transparent;
   color: var(--color-primary);
   font-weight: 900;
-  min-height: 36px;
+  min-height: 32px;
 }
 
 .toolbar {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 10px;
+  gap: 8px;
   align-items: end;
 }
 
@@ -383,11 +384,11 @@ input:focus, textarea:focus, select:focus {
 .recordGrid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 12px;
+  gap: 10px;
 }
 
 .recordCard {
-  padding: 16px;
+  padding: 14px;
 }
 
 .recordCard.deleted {
@@ -398,12 +399,12 @@ input:focus, textarea:focus, select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .recordTop h3 {
   margin: 4px 0 0;
-  font-size: 22px;
+  font-size: 19px;
 }
 
 .recordNo {
@@ -414,16 +415,16 @@ input:focus, textarea:focus, select:focus {
 .metaGrid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 8px;
-  margin: 14px 0;
+  gap: 6px;
+  margin: 10px 0;
 }
 
 .metaGrid span, .pillList span {
-  min-height: 34px;
+  min-height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0 10px;
+  padding: 0 8px;
   border-radius: 999px;
   background: var(--color-gray-100);
   color: var(--color-gray-700);
@@ -439,14 +440,14 @@ input:focus, textarea:focus, select:focus {
 .metricGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 
 .metricCard {
-  padding: 16px;
+  padding: 12px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 
 .metricCard span {
@@ -455,33 +456,33 @@ input:focus, textarea:focus, select:focus {
 }
 
 .metricCard strong {
-  font-size: 20px;
+  font-size: 18px;
 }
 
 .cashRows, .checkList, .summaryTable {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cashRow, .summaryRow {
   display: grid;
   grid-template-columns: 1fr 90px 1fr;
-  gap: 10px;
+  gap: 8px;
   align-items: center;
 }
 
 .summaryRow {
   grid-template-columns: 1fr 70px 1fr 1fr;
-  min-height: 48px;
-  padding: 10px 0;
+  min-height: 42px;
+  padding: 8px 0;
   border-bottom: 1px solid var(--color-gray-100);
 }
 
 .pillList {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
 }
 
 .issue {
@@ -502,60 +503,76 @@ input:focus, textarea:focus, select:focus {
   z-index: 100;
   display: grid;
   place-items: center;
-  padding: 16px;
+  padding: 12px;
   background: rgba(25, 31, 40, 0.45);
 }
 
 .dialog, .modal {
-  width: min(620px, 100%);
+  width: min(760px, 100%);
   max-height: 92vh;
   overflow: auto;
 }
 
 .dialog h2, .modal h2 {
-  margin: 0 0 10px;
+  margin: 0 0 8px;
 }
 
 .dialogActions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  margin-top: 18px;
+  gap: 8px;
+  margin-top: 14px;
 }
 
 .modalHeader {
   display: flex;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .editGrid {
   display: grid;
   grid-template-columns: 1fr;
+  gap: 4px;
 }
 
 .choiceGroup.compact {
   margin: 10px 0;
 }
 
+.modalChoiceRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 6px;
+}
+
+.modalChoice {
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 10px;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow-wrap: normal;
+}
+
 .duplicateList {
-  padding: 12px;
-  border-radius: 14px;
+  padding: 10px;
+  border-radius: 12px;
   background: var(--color-gray-50);
 }
 
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: 20px;
   z-index: 120;
   transform: translateX(-50%);
   width: min(560px, calc(100% - 32px));
-  min-height: 54px;
+  min-height: 46px;
   border: 0;
-  border-radius: 18px;
-  padding: 14px 18px;
+  border-radius: 14px;
+  padding: 12px 14px;
   background: var(--color-black);
   color: var(--color-white);
   box-shadow: var(--shadow-soft);
@@ -564,7 +581,7 @@ input:focus, textarea:focus, select:focus {
 
 @media (min-width: 720px) {
   .appShell {
-    padding: 28px 24px 120px;
+    padding: 20px 20px 96px;
   }
 
   .choiceRow {
@@ -588,8 +605,16 @@ input:focus, textarea:focus, select:focus {
   }
 
   .editGrid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px 14px;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 12px;
+  }
+
+  .editGrid .choiceGroup.compact:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+
+  .editGrid .choiceGroup.compact:nth-child(2) .modalChoiceRow {
+    grid-template-columns: repeat(6, minmax(80px, 1fr));
   }
 }
 
@@ -609,6 +634,23 @@ input:focus, textarea:focus, select:focus {
 
   .metaGrid {
     grid-template-columns: repeat(2, 1fr);
+  }
+
+  .modalBackdrop {
+    padding: 8px;
+  }
+
+  .modal {
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .modalChoiceRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .modalChoice {
+    font-size: 15px;
   }
 }
 

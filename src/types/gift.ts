@@ -1,5 +1,5 @@
-export type Side = '신랑 측' | '신부 측' | '부모님 측' | '기타';
-export type Relation = '친구' | '회사' | '친척' | '지인' | '기타';
+export type Side = '신부 측' | '신랑 측' | '부모님 측' | '기타';
+export type Relation = '친구' | '회사' | '교회' | '친척' | '지인' | '기타';
 export type PaymentMethod = '현금' | '계좌이체';
 export type RecordStatus = '정상' | '보류';
 
@@ -81,7 +81,7 @@ export type AppSummary = {
   byAmountRange: Record<string, SummaryBucket>;
 };
 
-export const SIDES: Side[] = ['신랑 측', '신부 측', '부모님 측', '기타'];
-export const RELATIONS: Relation[] = ['친구', '회사', '친척', '지인', '기타'];
+export const SIDES: Side[] = ['신부 측', '신랑 측', '부모님 측', '기타'];
+export const RELATIONS: Relation[] = ['친구', '회사', '교회', '친척', '지인', '기타'];
 export const PAYMENT_METHODS: PaymentMethod[] = ['현금', '계좌이체'];
 export const STATUSES: RecordStatus[] = ['정상', '보류'];
