@@ -13,6 +13,24 @@ function toCsv(rows: unknown[][]): string {
   return BOM + rows.map((row) => row.map(escapeCsv).join(',')).join('\n');
 }
 
+function formatCsvDateTime(iso?: string | null): string {
+  if (!iso) return '';
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const parts = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')} ${get('hour')}:${get('minute')}:${get('second')}`;
+}
+
 export function exportToCSV(records: GiftRecord[]): string {
   const header = ['봉투번호', '이름', '구분', '관계', '금액', '금액표시', '전달방식', '상태', '메모', '입력시간', '수정시간'];
   const rows = getActiveRecords(records)
@@ -28,8 +46,8 @@ export function exportToCSV(records: GiftRecord[]): string {
       record.paymentMethod,
       record.status,
       record.memo,
-      record.createdAt,
-      record.updatedAt,
+      formatCsvDateTime(record.createdAt),
+      formatCsvDateTime(record.updatedAt),
     ]);
   return toCsv([header, ...rows]);
 }
@@ -47,9 +65,9 @@ export function exportDeletedToCSV(records: GiftRecord[]): string {
       record.paymentMethod,
       record.status,
       record.memo,
-      record.createdAt,
-      record.updatedAt,
-      record.deletedAt,
+      formatCsvDateTime(record.createdAt),
+      formatCsvDateTime(record.updatedAt),
+      formatCsvDateTime(record.deletedAt),
     ]);
   return toCsv([header, ...rows]);
 }
