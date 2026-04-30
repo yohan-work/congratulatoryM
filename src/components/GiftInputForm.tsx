@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GiftRecord, PaymentMethod, Relation, Settings, Side } from '../types/gift';
 import { PAYMENT_METHODS, RELATIONS, SIDES } from '../types/gift';
 import { formatCurrency, formatNumber, padEnvelopeNo, parseCurrencyInput } from '../utils/formatCurrency';
 import { getActiveRecords } from '../utils/envelope';
 import { needsUnusualAmountConfirm, validateBeforeSave } from '../utils/validation';
 import { AmountButtons } from './AmountButtons';
+import { ConfirmDialog } from './ConfirmDialog';
 
 type GiftInputFormProps = {
   records: GiftRecord[];
   settings: Settings;
-  onSave: (draft: Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>) => void;
+  onSave: (draft: Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>) => { ok: true } | { ok: false; message: string };
   onSettingsChange: (settings: Settings) => void;
   onToast: (message: string) => void;
   onDuplicateName: (records: GiftRecord[], proceed: () => void) => void;
@@ -31,6 +32,13 @@ export function GiftInputForm({
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(settings.lastPaymentMethod);
   const [memo, setMemo] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
+  const [amountDialogOpen, setAmountDialogOpen] = useState(false);
+  const [directAmountText, setDirectAmountText] = useState('');
+  const [envelopeDialogOpen, setEnvelopeDialogOpen] = useState(false);
+  const [envelopeText, setEnvelopeText] = useState(String(settings.currentEnvelopeNo));
+  const [unusualDraft, setUnusualDraft] = useState<Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'> | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const saveLockRef = useRef(false);
 
   const duplicateNames = useMemo(
     () => getActiveRecords(records).filter((record) => record.name.trim() && record.name.trim() === name.trim()),
@@ -39,6 +47,7 @@ export function GiftInputForm({
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (document.querySelector('.modalBackdrop')) return;
       const target = event.target as HTMLElement | null;
       const isMemo = target?.tagName === 'TEXTAREA';
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
@@ -54,9 +63,8 @@ export function GiftInputForm({
     return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const setCurrentEnvelopeNo = (next: number, direct = false) => {
+  const setCurrentEnvelopeNo = (next: number) => {
     if (next < 1) return;
-    if (direct && !window.confirm('봉투번호를 직접 변경하면 순서가 꼬일 수 있습니다. 변경하시겠습니까?')) return;
     onSettingsChange({ ...settings, currentEnvelopeNo: next });
   };
 
@@ -78,7 +86,37 @@ export function GiftInputForm({
     }
   };
 
+  const commit = (draft: Omit<GiftRecord, 'id' | 'createdAt' | 'updatedAt' | 'deletedAt'>) => {
+    if (saveLockRef.current) return;
+    saveLockRef.current = true;
+    setIsSaving(true);
+    const result = onSave(draft);
+    if (!result.ok) {
+      setErrors([result.message]);
+      saveLockRef.current = false;
+      setIsSaving(false);
+      return;
+    }
+    const now = new Date().toISOString();
+    onSettingsChange({
+      ...settings,
+      currentEnvelopeNo: settings.currentEnvelopeNo + 1,
+      lastSide: side,
+      lastRelation: relation,
+      lastPaymentMethod: paymentMethod,
+      lastSavedAt: now,
+    });
+    onToast(`${padEnvelopeNo(draft.envelopeNo)}번 ${draft.name || '이름 미확인'} ${formatCurrency(draft.amount)} 저장 완료`);
+    resetAfterSave();
+    setErrors([]);
+    window.setTimeout(() => {
+      saveLockRef.current = false;
+      setIsSaving(false);
+    }, 500);
+  };
+
   const save = (status: '정상' | '보류') => {
+    if (saveLockRef.current) return;
     const draft = {
       envelopeNo: settings.currentEnvelopeNo,
       name: name.trim(),
@@ -93,28 +131,40 @@ export function GiftInputForm({
     setErrors(nextErrors);
     if (nextErrors.length > 0) return;
 
-    const commit = () => {
-      if (needsUnusualAmountConfirm(amount) && !window.confirm('일반적이지 않은 금액입니다. 그래도 저장하시겠습니까?')) return;
-      onSave(draft);
-      const now = new Date().toISOString();
-      onSettingsChange({
-        ...settings,
-        currentEnvelopeNo: settings.currentEnvelopeNo + 1,
-        lastSide: side,
-        lastRelation: relation,
-        lastPaymentMethod: paymentMethod,
-        lastSavedAt: now,
-      });
-      onToast(`${padEnvelopeNo(draft.envelopeNo)}번 ${draft.name || '이름 미확인'} ${formatCurrency(draft.amount)} 저장 완료`);
-      resetAfterSave();
-      setErrors([]);
+    const proceed = () => {
+      if (needsUnusualAmountConfirm(amount)) {
+        setUnusualDraft(draft);
+        return;
+      }
+      commit(draft);
     };
 
     if (duplicateNames.length > 0) {
-      onDuplicateName(duplicateNames, commit);
+      onDuplicateName(duplicateNames, proceed);
       return;
     }
-    commit();
+    proceed();
+  };
+
+  const applyDirectAmount = () => {
+    const parsed = parseCurrencyInput(directAmountText);
+    if (!Number.isFinite(parsed) || parsed <= 0) {
+      setErrors(['금액을 올바르게 입력해주세요.']);
+      return;
+    }
+    setAmount(parsed);
+    setAmountText(formatNumber(parsed));
+    setAmountDialogOpen(false);
+  };
+
+  const applyEnvelopeNo = () => {
+    const next = Number(envelopeText.replace(/\D/g, ''));
+    if (!Number.isInteger(next) || next <= 0) {
+      setErrors(['봉투번호를 1 이상으로 입력해주세요.']);
+      return;
+    }
+    setCurrentEnvelopeNo(next);
+    setEnvelopeDialogOpen(false);
   };
 
   return (
@@ -125,11 +175,16 @@ export function GiftInputForm({
         </button>
         <label>
           <span>봉투번호</span>
-          <input
-            inputMode="numeric"
-            value={padEnvelopeNo(settings.currentEnvelopeNo)}
-            onChange={(event) => setCurrentEnvelopeNo(Number(event.target.value.replace(/\D/g, '')), true)}
-          />
+          <button
+            className="envelopeEditButton"
+            type="button"
+            onClick={() => {
+              setEnvelopeText(String(settings.currentEnvelopeNo));
+              setEnvelopeDialogOpen(true);
+            }}
+          >
+            {padEnvelopeNo(settings.currentEnvelopeNo)}
+          </button>
         </label>
         <button className="button secondary" type="button" onClick={() => setCurrentEnvelopeNo(settings.currentEnvelopeNo + 1)}>
           다음 번호
@@ -172,8 +227,8 @@ export function GiftInputForm({
             setAmountText(formatNumber(nextAmount));
           }}
           onDirect={() => {
-            const value = window.prompt('금액을 입력해주세요. 예: 100,000 또는 10만원', amountText);
-            if (value != null) applyAmountText(value);
+            setDirectAmountText(amountText);
+            setAmountDialogOpen(true);
           }}
         />
         <input
@@ -229,13 +284,71 @@ export function GiftInputForm({
       )}
 
       <div className="stickyActions">
-        <button className="button secondary large" type="button" onClick={() => save('보류')}>
+        <button className="button secondary large" type="button" disabled={isSaving} onClick={() => save('보류')}>
           보류 저장
         </button>
-        <button className="button primary large" type="button" onClick={() => save('정상')}>
-          저장
+        <button className="button primary large" type="button" disabled={isSaving} onClick={() => save('정상')}>
+          {isSaving ? '저장 중' : '저장'}
         </button>
       </div>
+
+      {amountDialogOpen && (
+        <div className="modalBackdrop" role="presentation">
+          <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="amount-title">
+            <h2 id="amount-title">금액 직접 입력</h2>
+            <label className="field">
+              <span>금액</span>
+              <input
+                inputMode="numeric"
+                value={directAmountText}
+                onChange={(event) => setDirectAmountText(event.target.value)}
+                placeholder="100,000 또는 10만원"
+                autoFocus
+              />
+            </label>
+            <p className="previewText">
+              적용 금액: {Number.isFinite(parseCurrencyInput(directAmountText)) ? formatCurrency(parseCurrencyInput(directAmountText)) : '확인 필요'}
+            </p>
+            <div className="dialogActions">
+              <button className="button secondary" type="button" onClick={() => setAmountDialogOpen(false)}>
+                취소
+              </button>
+              <button className="button primary" type="button" onClick={applyDirectAmount}>
+                적용
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
+
+      {envelopeDialogOpen && (
+        <ConfirmDialog
+          title="봉투번호 직접 수정"
+          message="봉투번호를 직접 변경하면 순서가 꼬일 수 있습니다. 봉투에 적힌 번호와 앱 번호가 같은지 확인해주세요."
+          confirmText="변경 적용"
+          onCancel={() => setEnvelopeDialogOpen(false)}
+          onConfirm={applyEnvelopeNo}
+        >
+          <label className="field">
+            <span>새 봉투번호</span>
+            <input inputMode="numeric" value={envelopeText} onChange={(event) => setEnvelopeText(event.target.value)} autoFocus />
+          </label>
+        </ConfirmDialog>
+      )}
+
+      {unusualDraft && (
+        <ConfirmDialog
+          title="일반적이지 않은 금액입니다."
+          message="10,000원 미만 또는 1,000,000원 초과 금액입니다. 봉투 금액을 다시 확인한 뒤 저장해주세요."
+          confirmText="그래도 저장"
+          onCancel={() => setUnusualDraft(null)}
+          onConfirm={() => {
+            const draft = unusualDraft;
+            setUnusualDraft(null);
+            commit(draft);
+          }}
+        />
+      )}
     </section>
   );
 }

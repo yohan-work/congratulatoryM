@@ -7,6 +7,7 @@ type SummaryHeaderProps = {
 };
 
 export function SummaryHeader({ summary, settings }: SummaryHeaderProps) {
+  const inputSinceCsv = Math.max(0, summary.totalCount - settings.csvDownloadBaselineCount);
   return (
     <section className="summaryHeader">
       <div>
@@ -21,7 +22,10 @@ export function SummaryHeader({ summary, settings }: SummaryHeaderProps) {
         <span className="eyebrow">현재 봉투번호</span>
         <strong>{padEnvelopeNo(settings.currentEnvelopeNo)}</strong>
       </div>
-      <p className="lastSaved">마지막 저장: {formatTime(settings.lastSavedAt)}</p>
+      <p className="lastSaved">
+        마지막 저장: {formatTime(settings.lastSavedAt)}
+        {inputSinceCsv > 0 ? ` · 마지막 CSV 이후 ${inputSinceCsv}건 입력` : ' · CSV 백업 최신'}
+      </p>
     </section>
   );
 }

@@ -4,6 +4,8 @@ import { calculateCashCountTotal } from '../utils/calculations';
 import { downloadText, exportDeletedToCSV, exportToCSV, makeJsonBackup, timestampForFile } from '../utils/csv';
 import { findDuplicateEnvelopeNumbers, findMissingEnvelopeNumbers } from '../utils/envelope';
 import { formatCurrency } from '../utils/formatCurrency';
+import { ConfirmDialog } from './ConfirmDialog';
+import { useState } from 'react';
 
 type SummaryPanelProps = {
   records: GiftRecord[];
@@ -15,9 +17,14 @@ type SummaryPanelProps = {
 };
 
 export function SummaryPanel({ records, settings, auditLogs, summary, onCsvDownloaded, onResetAll }: SummaryPanelProps) {
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
+  const [resetText, setResetText] = useState('');
   const missing = findMissingEnvelopeNumbers(records);
   const duplicates = findDuplicateEnvelopeNumbers(records);
-  const cashDiff = (settings.actualCashAmount || calculateCashCountTotal(settings.cashCounts)) - summary.cashAmount;
+  const countedCash = calculateCashCountTotal(settings.cashCounts);
+  const actualCash = settings.cashCheckSource === 'manual' ? settings.manualCashAmount : countedCash;
+  const cashDiff = actualCash - summary.cashAmount;
+  const inputSinceCsv = Math.max(0, summary.totalCount - settings.csvDownloadBaselineCount);
 
   const downloadCsv = () => {
     downloadText(`wedding-gift-list-${timestampForFile()}.csv`, exportToCSV(records), 'text/csv;charset=utf-8');
@@ -30,11 +37,6 @@ export function SummaryPanel({ records, settings, auditLogs, summary, onCsvDownl
 
   const downloadJson = () => {
     downloadText(`wedding-gift-backup-${timestampForFile()}.json`, makeJsonBackup(records, settings, auditLogs), 'application/json;charset=utf-8');
-  };
-
-  const reset = () => {
-    const value = window.prompt('전체 데이터를 삭제하려면 전체삭제를 입력해주세요. 먼저 JSON 백업 다운로드를 권장합니다.');
-    if (value === '전체삭제') onResetAll();
   };
 
   return (
@@ -69,8 +71,9 @@ export function SummaryPanel({ records, settings, auditLogs, summary, onCsvDownl
       <section className="sectionBlock noPrint">
         <div className="sectionTitle">
           <h2>다운로드</h2>
-          <span>한글 CSV 지원</span>
+          <span>마지막 CSV 이후 {inputSinceCsv}건 입력</span>
         </div>
+        {inputSinceCsv > 0 && <p className="backupNotice">CSV 백업 이후 새 기록이 {inputSinceCsv}건 있습니다. 중간 백업을 권장합니다.</p>}
         <div className="downloadGrid">
           <button className="button primary" type="button" onClick={downloadCsv}>CSV 다운로드</button>
           <button className="button secondary" type="button" onClick={downloadJson}>JSON 백업 다운로드</button>
@@ -85,8 +88,32 @@ export function SummaryPanel({ records, settings, auditLogs, summary, onCsvDownl
           <span>강한 확인 필요</span>
         </div>
         <p className="muted">삭제 전 JSON 백업을 다운로드하세요. 초기화 후에는 현재 브라우저 저장 데이터가 비워집니다.</p>
-        <button className="button ghost" type="button" onClick={reset}>전체 데이터 삭제</button>
+        <button className="button ghost" type="button" onClick={() => setResetDialogOpen(true)}>전체 데이터 삭제</button>
       </section>
+
+      {resetDialogOpen && (
+        <ConfirmDialog
+          title="전체 데이터를 삭제할까요?"
+          message="삭제 전 JSON 백업 다운로드를 강하게 권장합니다. 계속하려면 아래 입력칸에 전체삭제를 정확히 입력해주세요."
+          confirmText="전체 삭제"
+          onCancel={() => {
+            setResetDialogOpen(false);
+            setResetText('');
+          }}
+          onConfirm={() => {
+            if (resetText !== '전체삭제') return;
+            setResetDialogOpen(false);
+            setResetText('');
+            onResetAll();
+          }}
+        >
+          <label className="field">
+            <span>확인 문구</span>
+            <input value={resetText} onChange={(event) => setResetText(event.target.value)} placeholder="전체삭제" autoFocus />
+          </label>
+          {resetText && resetText !== '전체삭제' && <div className="warningBox">전체삭제를 정확히 입력해야 삭제할 수 있습니다.</div>}
+        </ConfirmDialog>
+      )}
     </section>
   );
 }

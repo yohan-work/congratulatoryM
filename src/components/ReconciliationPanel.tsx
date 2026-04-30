@@ -18,7 +18,7 @@ export function ReconciliationPanel({ records, summary, settings, onSettingsChan
   const duplicateNames = findDuplicateNames(records);
   const pending = summary.activeRecords.filter((record) => record.status === '보류');
   const countedCash = calculateCashCountTotal(settings.cashCounts);
-  const actualCash = settings.actualCashAmount || countedCash;
+  const actualCash = settings.cashCheckSource === 'manual' ? settings.manualCashAmount : countedCash;
   const cashDiff = actualCash - summary.cashAmount;
   const checklistComplete = Object.values(settings.checklist).every(Boolean);
   const blockers = [
@@ -32,7 +32,7 @@ export function ReconciliationPanel({ records, summary, settings, onSettingsChan
 
   const setActualCash = (value: string) => {
     const parsed = parseCurrencyInput(value);
-    onSettingsChange({ ...settings, actualCashAmount: Number.isNaN(parsed) ? 0 : parsed });
+    onSettingsChange({ ...settings, manualCashAmount: Number.isNaN(parsed) ? 0 : parsed, cashCheckSource: 'manual' });
   };
 
   return (
@@ -55,21 +55,40 @@ export function ReconciliationPanel({ records, summary, settings, onSettingsChan
           <span>차이 {formatCurrency(cashDiff)}</span>
         </div>
         <p className="muted">앱 기준 현금 총액: {formatCurrency(summary.cashAmount)}</p>
+        <div className="sourceToggle" role="group" aria-label="현금 검산 기준">
+          <button
+            className={settings.cashCheckSource === 'manual' ? 'choiceButton active' : 'choiceButton'}
+            type="button"
+            onClick={() => onSettingsChange({ ...settings, cashCheckSource: 'manual' })}
+          >
+            직접 입력 기준
+          </button>
+          <button
+            className={settings.cashCheckSource === 'cash-counter' ? 'choiceButton active' : 'choiceButton'}
+            type="button"
+            onClick={() => onSettingsChange({ ...settings, cashCheckSource: 'cash-counter' })}
+          >
+            금액권 카운트 기준
+          </button>
+        </div>
         <label className="field">
           <span>실제 현금 총액 입력</span>
           <input
             inputMode="numeric"
-            value={settings.actualCashAmount ? settings.actualCashAmount.toLocaleString('ko-KR') : ''}
+            value={settings.manualCashAmount ? settings.manualCashAmount.toLocaleString('ko-KR') : ''}
             onChange={(event) => setActualCash(event.target.value)}
             placeholder="실제로 센 현금 총액"
           />
         </label>
+        <p className="muted">
+          현재 비교 기준: {settings.cashCheckSource === 'manual' ? '직접 입력' : '금액권 카운트'} · 실제 현금 {formatCurrency(actualCash)}
+        </p>
         {cashDiff !== 0 && <div className="warningBox">차이가 있습니다. 입력 금액 또는 실제 현금을 다시 확인해주세요.</div>}
       </section>
 
       <CashCounter
         counts={settings.cashCounts}
-        onChange={(cashCounts) => onSettingsChange({ ...settings, cashCounts, actualCashAmount: calculateCashCountTotal(cashCounts) })}
+        onChange={(cashCounts) => onSettingsChange({ ...settings, cashCounts, cashCheckSource: 'cash-counter' })}
       />
 
       <IssueBlock title="누락 봉투번호" empty="누락 번호가 없습니다." items={missing.map((no) => padEnvelopeNo(no))} />
